@@ -249,6 +249,7 @@
   "libraryReading": "Lecture des photos de l'appareil photo…",
   "libraryRetry": "Réessayer",
   "librarySelectAll": "Tout sélectionner",
+  "librarySelectNotDownloaded": "Sélectionner les non téléchargées",
   "librarySelectedCount": "{count, plural, one{{count} sélectionné} other{{count} sélectionnés}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} o",

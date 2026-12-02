@@ -249,6 +249,7 @@
   "libraryReading": "A kamera fotóinak beolvasása…",
   "libraryRetry": "Újra",
   "librarySelectAll": "Összes kijelölése",
+  "librarySelectNotDownloaded": "Le nem töltöttek kijelölése",
   "librarySelectedCount": "{count, plural, other{{count} kijelölve}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

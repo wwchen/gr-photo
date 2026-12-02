@@ -249,6 +249,7 @@
   "libraryReading": "카메라의 사진을 읽는 중…",
   "libraryRetry": "다시 시도",
   "librarySelectAll": "모두 선택",
+  "librarySelectNotDownloaded": "다운로드 전 항목 선택",
   "librarySelectedCount": "{count, plural, other{{count}개 선택됨}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

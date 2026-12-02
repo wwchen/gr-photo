@@ -249,6 +249,7 @@
   "libraryReading": "Ανάγνωση των φωτογραφιών της κάμερας…",
   "libraryRetry": "Επανάληψη",
   "librarySelectAll": "Επιλογή όλων",
+  "librarySelectNotDownloaded": "Επιλογή χωρίς λήψη",
   "librarySelectedCount": "{count, plural, one{Επιλέχθηκε {count}} other{Επιλέχθηκαν {count}}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

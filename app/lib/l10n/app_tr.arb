@@ -249,6 +249,7 @@
   "libraryReading": "Kameradaki fotoğraflar okunuyor…",
   "libraryRetry": "Yeniden dene",
   "librarySelectAll": "Tümünü seç",
+  "librarySelectNotDownloaded": "İndirilmemişleri seç",
   "librarySelectedCount": "{count, plural, other{{count} seçildi}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

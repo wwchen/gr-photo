@@ -361,7 +361,7 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final app = await _libraryOf(tester, 7);
-    final all = find.byKey(const ValueKey('selection-all'));
+    final all = find.byKey(const ValueKey('selection-bulk'));
 
     // A finger's long press is the grid's; assistive technologies still
     // find one on each shot.
@@ -416,6 +416,70 @@ void main() {
     await app.dispose();
   });
 
+  testWidgets('with some shots downloaded, the bar steps through Select not '
+      'downloaded, Select all and Deselect all, skipping a step that would '
+      'change nothing', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 6);
+    final bulk = find.byKey(const ValueKey('selection-bulk'));
+    Finder labelled(String text) =>
+        find.descendant(of: bulk, matching: find.text(text));
+
+    // Nothing downloaded yet: not downloaded is every shot.
+    await tester.longPress(_cell(_shotOf(6)));
+    await tester.pump();
+    expect(labelled('Select all'), findsOneWidget);
+    await tester.tap(_cell(_shotOf(5)));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('selection-download:jpeg')));
+    await tester.pump();
+    await pumpUntil(
+      tester,
+      () => app.media.shots.length == 2,
+      reason: '6 and 5 saved',
+    );
+    await pumpUntilFound(tester, _downloadedBadge(_shotOf(5)));
+
+    await tester.longPress(_cell(_shotOf(6)));
+    await tester.pump();
+    expect(labelled('Select not downloaded'), findsOneWidget);
+    await tester.tap(bulk);
+    await tester.pump();
+    // 6, chosen by hand, and the four not downloaded.
+    expect(find.text('5 selected'), findsOneWidget);
+    expect(
+      tester.widget<ShotCell>(_cell(_shotOf(5))).mark,
+      CellMark.unselected,
+    );
+    expect(labelled('Select all'), findsOneWidget);
+
+    await tester.tap(bulk);
+    await tester.pump();
+    expect(find.text('6 selected'), findsOneWidget);
+    expect(labelled('Deselect all'), findsOneWidget);
+
+    await tester.tap(bulk);
+    await tester.pump();
+    expect(find.text('0 selected'), findsOneWidget);
+    expect(labelled('Select not downloaded'), findsOneWidget);
+
+    // With only the shots not downloaded shown, Select all is all of them.
+    final chip = find.byKey(const ValueKey('chip:notDownloaded'));
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+    await tester.pump();
+    expect(labelled('Select all'), findsOneWidget);
+    await tester.tap(bulk);
+    await tester.pump();
+    expect(find.text('4 selected'), findsOneWidget);
+
+    await app.dispose();
+  });
+
   testWidgets('with large text the selection bar keeps Select all and its '
       'count in their row', (tester) async {
     tester.view
@@ -430,7 +494,7 @@ void main() {
     await tester.longPress(_cell(_shotOf(3)));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byKey(const ValueKey('selection-all')));
+    await tester.tap(find.byKey(const ValueKey('selection-bulk')));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('Deselect all'), findsOneWidget);

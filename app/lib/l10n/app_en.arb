@@ -1331,7 +1331,11 @@
   },
   "librarySelectAll": "Select all",
   "@librarySelectAll": {
-    "description": "Button in the selection bar that selects every shot the Library's grid shows (with its filter)."
+    "description": "Button in the selection bar that selects every shot the Library's grid shows (with its filter); once they all are selected it becomes Deselect all."
+  },
+  "librarySelectNotDownloaded": "Select not downloaded",
+  "@librarySelectNotDownloaded": {
+    "description": "Button in the selection bar that adds every shot the Library's grid shows (with its filter) that is not downloaded yet; once they all are selected it becomes Select all."
   },
   "librarySelectedCount": "{count, plural, other{{count} selected}}",
   "@librarySelectedCount": {

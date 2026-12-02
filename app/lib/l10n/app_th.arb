@@ -249,6 +249,7 @@
   "libraryReading": "กำลังอ่านภาพในกล้อง…",
   "libraryRetry": "ลองใหม่",
   "librarySelectAll": "เลือกทั้งหมด",
+  "librarySelectNotDownloaded": "เลือกที่ยังไม่ดาวน์โหลด",
   "librarySelectedCount": "{count, plural, other{เลือก {count} รายการ}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

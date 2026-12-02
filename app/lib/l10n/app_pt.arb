@@ -249,6 +249,7 @@
   "libraryReading": "A ler as fotos da câmara…",
   "libraryRetry": "Tentar novamente",
   "librarySelectAll": "Selecionar tudo",
+  "librarySelectNotDownloaded": "Selecionar por transferir",
   "librarySelectedCount": "{count, plural, =0{0 selecionadas} =1{1 selecionada} other{{count} selecionadas}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

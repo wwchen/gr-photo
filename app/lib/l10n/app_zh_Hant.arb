@@ -249,6 +249,7 @@
   "libraryReading": "正在讀取相機的照片…",
   "libraryRetry": "重試",
   "librarySelectAll": "全選",
+  "librarySelectNotDownloaded": "選取未下載",
   "librarySelectedCount": "{count, plural, other{已選取 {count} 個}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

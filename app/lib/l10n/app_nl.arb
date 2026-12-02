@@ -249,6 +249,7 @@
   "libraryReading": "Foto's op de camera lezen…",
   "libraryRetry": "Opnieuw proberen",
   "librarySelectAll": "Alles selecteren",
+  "librarySelectNotDownloaded": "Niet-gedownloade selecteren",
   "librarySelectedCount": "{count, plural, other{{count} geselecteerd}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

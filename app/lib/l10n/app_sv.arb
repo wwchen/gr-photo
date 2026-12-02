@@ -249,6 +249,7 @@
   "libraryReading": "Läser kamerans bilder…",
   "libraryRetry": "Försök igen",
   "librarySelectAll": "Markera alla",
+  "librarySelectNotDownloaded": "Markera ej hämtade",
   "librarySelectedCount": "{count, plural, one{{count} markerad} other{{count} markerade}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

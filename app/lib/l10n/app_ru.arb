@@ -249,6 +249,7 @@
   "libraryReading": "Чтение фото с камеры…",
   "libraryRetry": "Повторить",
   "librarySelectAll": "Выбрать все",
+  "librarySelectNotDownloaded": "Выбрать незагруженные",
   "librarySelectedCount": "{count, plural, one{Выбран {count}} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} Б",

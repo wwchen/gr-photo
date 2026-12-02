@@ -249,6 +249,7 @@
   "libraryReading": "Odczytywanie zdjęć z aparatu…",
   "libraryRetry": "Ponów",
   "librarySelectAll": "Zaznacz wszystko",
+  "librarySelectNotDownloaded": "Zaznacz niepobrane",
   "librarySelectedCount": "{count, plural, one{Zaznaczono: {count}} few{Zaznaczono: {count}} many{Zaznaczono: {count}} other{Zaznaczono: {count}}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

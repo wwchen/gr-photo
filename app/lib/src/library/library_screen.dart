@@ -32,8 +32,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A long press on a shot starts choosing shots; dragging on from it, or,
 /// while choosing, sideways from a shot, chooses every shot between
-/// ([DragSelect]). Select all in the selection bar chooses every shot the
-/// filter leaves.
+/// ([DragSelect]). A button in the selection bar chooses, a step at a
+/// time, the shots the filter leaves that are not downloaded yet, then all
+/// of them, then none ([_BulkSelect]).
 ///
 /// In a window of two pages at a fold ([pagesAtFold]: a foldable held
 /// open like a book, mock `duo-inner-split`) the Library keeps the first
@@ -175,13 +176,41 @@ class _LibraryViewState extends State<_LibraryView> {
     _beforeDrag = null;
   });
 
-  /// Chooses every shot of [shots], the grid's, besides those chosen.
-  void _selectAll(List<Shot> shots) =>
-      setState(() => _selected.addAll(shots.map((s) => s.key)));
+  /// What the selection bar's button does next to [shown], the grid's
+  /// shots of [serial]: chooses those not downloaded yet, then all of
+  /// them, then none. Not downloaded is a step only while it is some of
+  /// the shots shown, not all or none of them.
+  _BulkSelect _nextBulkSelect(String serial, List<Shot> shown) {
+    bool chosen(Shot s) => _selected.contains(s.key);
+    if (shown.every(chosen)) return _BulkSelect.none;
+    final notDownloaded = _notDownloaded(serial, shown);
+    if (notDownloaded.isEmpty || notDownloaded.length == shown.length) {
+      return _BulkSelect.all;
+    }
+    return notDownloaded.every(chosen)
+        ? _BulkSelect.all
+        : _BulkSelect.notDownloaded;
+  }
 
-  /// Leaves every shot out, still choosing \[design\]: the bar's close
-  /// button stops choosing.
-  void _deselectAll() => setState(_selected.clear);
+  List<Shot> _notDownloaded(String serial, List<Shot> shots) => [
+    for (final s in shots)
+      if (!_library.engine.isShotDownloaded(serial, s)) s,
+  ];
+
+  /// Does [step] to [shown], the grid's shots of [serial], adding to the
+  /// shots chosen. None leaves every shot out, still choosing \[design\]:
+  /// the bar's close button stops choosing.
+  void _bulkSelect(String serial, List<Shot> shown, _BulkSelect step) =>
+      setState(() {
+        switch (step) {
+          case _BulkSelect.notDownloaded:
+            _selected.addAll(_notDownloaded(serial, shown).map((s) => s.key));
+          case _BulkSelect.all:
+            _selected.addAll(shown.map((s) => s.key));
+          case _BulkSelect.none:
+            _selected.clear();
+        }
+      });
 
   /// A drag across [shots], the grid's, began on the shot [key]: it
   /// chooses that shot, or leaves it out when it was chosen.
@@ -555,11 +584,9 @@ class _LibraryViewState extends State<_LibraryView> {
                 ? _SelectionBar(
                     serial: serial,
                     shots: selectedShots,
-                    allSelected:
-                        shots != null &&
-                        shots.every((s) => _selected.contains(s.key)),
-                    onSelectAll: shots == null ? null : () => _selectAll(shots),
-                    onDeselectAll: _deselectAll,
+                    bulkSelect: _nextBulkSelect(serial, shots ?? const []),
+                    onBulkSelect: (step) =>
+                        _bulkSelect(serial, shots ?? const [], step),
                     onDownload: (kind) =>
                         _download(serial, selectedShots, kind),
                     onClose: _endSelecting,
@@ -724,6 +751,18 @@ class _LibraryViewState extends State<_LibraryView> {
     if (engine.isShotDownloaded(serial, shot)) return CellMark.downloaded;
     return CellMark.none;
   }
+}
+
+/// What the selection bar's button does next to the shots the grid shows.
+enum _BulkSelect {
+  /// Chooses those not downloaded yet.
+  notDownloaded,
+
+  /// Chooses all of them.
+  all,
+
+  /// Leaves every shot out.
+  none,
 }
 
 /// Space between the grid's cells.
@@ -1083,27 +1122,23 @@ class _EmptyState extends StatelessWidget {
 /// JPEG and RAW, plus Video when movies are selected. A RAW+JPEG pair
 /// counts for both. Each action shows what it would fetch: the files of its
 /// kind that are not already queued, including files downloaded before
-/// (they may have been deleted from the phone). Select all chooses every
-/// shot the grid shows, and once they all are, Deselect all leaves every
-/// shot out.
+/// (they may have been deleted from the phone). Its button names the step
+/// it takes next ([bulkSelect]): Select not downloaded, Select all or
+/// Deselect all.
 class _SelectionBar extends StatelessWidget {
   const new({
     required this.serial,
     required this.shots,
-    required this.allSelected,
-    required this.onSelectAll,
-    required this.onDeselectAll,
+    required this.bulkSelect,
+    required this.onBulkSelect,
     required this.onDownload,
     required this.onClose,
   });
 
   final String serial;
   final List<Shot> shots;
-
-  /// Every shot the grid shows is chosen.
-  final bool allSelected;
-  final VoidCallback? onSelectAll;
-  final VoidCallback onDeselectAll;
+  final _BulkSelect bulkSelect;
+  final ValueChanged<_BulkSelect> onBulkSelect;
   final ValueChanged<FileKind> onDownload;
   final VoidCallback onClose;
 
@@ -1125,52 +1160,61 @@ class _SelectionBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: onClose,
-                  tooltip: l10n.libraryCancelSelection,
-                  icon: Icon(Icons.close_rounded, color: c.invFg),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.librarySelectedCount(shots.length),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: c.invFg,
+            LayoutBuilder(
+              builder: (context, row) => Row(
+                children: [
+                  IconButton(
+                    onPressed: onClose,
+                    tooltip: l10n.libraryCancelSelection,
+                    icon: Icon(Icons.close_rounded, color: c.invFg),
+                  ),
+                  // As wide as it needs, up to some of the row: the button
+                  // has the rest \[design\].
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: row.maxWidth * .4),
+                    child: Text(
+                      l10n.librarySelectedCount(shots.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: c.invFg,
+                      ),
                     ),
                   ),
-                ),
-                // At the end of the row, sharing it with the count when
-                // both are long.
-                Flexible(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: TextButton(
-                        key: const ValueKey('selection-all'),
-                        onPressed: allSelected ? onDeselectAll : onSelectAll,
-                        style: TextButton.styleFrom(foregroundColor: c.invFg),
-                        child: Text(
-                          allSelected
-                              ? l10n.libraryDeselectAll
-                              : l10n.librarySelectAll,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                  // At the end of the row, its name on a second line when
+                  // it is long.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: TextButton(
+                          key: const ValueKey('selection-bulk'),
+                          onPressed: () => onBulkSelect(bulkSelect),
+                          style: TextButton.styleFrom(foregroundColor: c.invFg),
+                          child: Text(
+                            switch (bulkSelect) {
+                              _BulkSelect.notDownloaded =>
+                                l10n.librarySelectNotDownloaded,
+                              _BulkSelect.all => l10n.librarySelectAll,
+                              _BulkSelect.none => l10n.libraryDeselectAll,
+                            },
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),

@@ -249,6 +249,7 @@
   "libraryReading": "Načítání fotek z fotoaparátu…",
   "libraryRetry": "Zkusit znovu",
   "librarySelectAll": "Vybrat vše",
+  "librarySelectNotDownloaded": "Vybrat nestažené",
   "librarySelectedCount": "{count, plural, one{Vybrán {count}} few{Vybrány {count}} other{Vybráno {count}}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

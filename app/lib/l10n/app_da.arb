@@ -249,6 +249,7 @@
   "libraryReading": "Læser kameraets billeder…",
   "libraryRetry": "Prøv igen",
   "librarySelectAll": "Vælg alle",
+  "librarySelectNotDownloaded": "Vælg ikke downloadede",
   "librarySelectedCount": "{count, plural, other{{count} valgt}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} B",

@@ -249,6 +249,7 @@
   "libraryReading": "Luetaan kameran kuvia…",
   "libraryRetry": "Yritä uudelleen",
   "librarySelectAll": "Valitse kaikki",
+  "librarySelectNotDownloaded": "Valitse lataamattomat",
   "librarySelectedCount": "{count, plural, other{{count} valittu}}",
   "libraryShotSemantics": "{format} {fileName}",
   "librarySizeBytes": "{size} t",
