@@ -1259,15 +1259,20 @@ class _KindAction extends StatelessWidget {
             children: [
               const Icon(Icons.download_rounded, size: 16),
               const SizedBox(width: 4),
-              Text(
-                switch (kind) {
-                  FileKind.jpeg => l10n.libraryFormatJpeg,
-                  FileKind.raw => l10n.libraryFormatRaw,
-                  FileKind.movie => l10n.libraryFormatVideo,
-                },
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              // Shortened when large text leaves the button no room.
+              Flexible(
+                child: Text(
+                  switch (kind) {
+                    FileKind.jpeg => l10n.libraryFormatJpeg,
+                    FileKind.raw => l10n.libraryFormatRaw,
+                    FileKind.movie => l10n.libraryFormatVideo,
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

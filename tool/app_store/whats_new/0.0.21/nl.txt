@@ -1,2 +1,3 @@
 • De selectiebalk in Bibliotheek heeft een nieuwe knop Alles selecteren, die alle foto's selecteert die het filter toont.
 • Houd een foto ingedrukt en sleep om alle foto's daartussen te selecteren. Sleep tijdens het selecteren zijwaarts over foto's om ze te selecteren, of om ze te deselecteren als je op een geselecteerde foto begint.
+• Bij zeer grote tekst worden namen in de tabbalk en op de downloadknoppen van Bibliotheek nu ingekort zodat ze passen, in plaats van afgesneden.

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/camera/camera_top_bar.dart';
@@ -12,6 +13,7 @@ import 'package:grphoto/src/library/shot.dart' show Shot;
 import 'package:grphoto/src/library/shot_cell.dart';
 import 'package:grphoto/src/library/viewer.dart';
 import 'package:grphoto/src/services.dart';
+import 'package:grphoto/src/widgets/dock.dart';
 import 'package:grphoto/src/widgets/group.dart';
 import 'package:grphoto/src/widgets/toast.dart';
 import 'package:material_ui/material_ui.dart';
@@ -427,6 +429,37 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Deselect all'), findsOneWidget);
     expect(find.text('3 selected'), findsOneWidget);
+
+    await app.dispose();
+  });
+
+  testWidgets('on a narrow phone with large text the download actions and '
+      "the camera's tab bar shorten their names to fit", (tester) async {
+    tester.view
+      ..physicalSize = const Size(640, 1136)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 3);
+    bool tabNameShortened() => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byWidgetPredicate((w) => w is Dock),
+            matching: find.text('Library'),
+          ),
+        )
+        .didExceedMaxLines;
+    expect(tabNameShortened(), isFalse);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(tabNameShortened(), isTrue);
+
+    await tester.longPress(_cell(_shotOf(3)));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('selection-download:jpeg')), findsOne);
 
     await app.dispose();
   });

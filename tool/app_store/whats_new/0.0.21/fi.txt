@@ -1,2 +1,3 @@
 • Kirjaston valintapalkissa on uusi Valitse kaikki -painike, joka valitsee kaikki suodattimen näyttämät kuvat.
 • Paina kuvaa pitkään ja vedä valitaksesi kaikki kuvat niiden väliltä. Valinnan aikana voit vetää sivuttain kuvien yli valitaksesi ne, tai poistaaksesi valinnan, jos aloitat valitusta kuvasta.
+• Hyvin suurella tekstillä välilehtipalkin ja Kirjaston latauspainikkeiden nimet lyhennetään nyt mahtumaan sen sijaan, että ne katkeaisivat.
