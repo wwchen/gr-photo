@@ -355,8 +355,9 @@ void main() {
 
   testWidgets('Select all chooses every shot the filter leaves, and '
       'Deselect all leaves them out but goes on choosing', (tester) async {
+    // Wide enough that the bar has room to spare beside Select all.
     tester.view
-      ..physicalSize = const Size(1170, 2532)
+      ..physicalSize = const Size(2400, 1800)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final app = await _libraryOf(tester, 7);
@@ -377,6 +378,11 @@ void main() {
     expect(
       find.descendant(of: all, matching: find.text('Select all')),
       findsOneWidget,
+    );
+    // At the end of the bar, not in the room the count leaves.
+    expect(
+      tester.getTopRight(_selectionBar).dx - tester.getTopRight(all).dx,
+      lessThan(12),
     );
 
     await tester.tap(all);

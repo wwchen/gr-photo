@@ -1144,23 +1144,27 @@ class _SelectionBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Shares the row with the count when both are long.
+                // At the end of the row, sharing it with the count when
+                // both are long.
                 Flexible(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: TextButton(
-                      key: const ValueKey('selection-all'),
-                      onPressed: allSelected ? onDeselectAll : onSelectAll,
-                      style: TextButton.styleFrom(foregroundColor: c.invFg),
-                      child: Text(
-                        allSelected
-                            ? l10n.libraryDeselectAll
-                            : l10n.librarySelectAll,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: TextButton(
+                        key: const ValueKey('selection-all'),
+                        onPressed: allSelected ? onDeselectAll : onSelectAll,
+                        style: TextButton.styleFrom(foregroundColor: c.invFg),
+                        child: Text(
+                          allSelected
+                              ? l10n.libraryDeselectAll
+                              : l10n.librarySelectAll,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
