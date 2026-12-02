@@ -130,14 +130,22 @@ class _DragSelectState extends State<DragSelect>
     _finger = global;
     _over = id;
     widget.onStart(id);
-    _lastTick = Duration.zero;
-    if (!_ticker.isActive) _ticker.start();
+    _scrollNearEdge();
   }
 
   void _move(Offset global) {
     if (_finger == null) return;
     _finger = global;
     _follow();
+    _scrollNearEdge();
+  }
+
+  /// Starts scrolling the grid when the finger is near one of its edges:
+  /// [_onTick] stops once it is not.
+  void _scrollNearEdge() {
+    if (_ticker.isActive || _edgeDepth() == 0) return;
+    _lastTick = Duration.zero;
+    _ticker.start();
   }
 
   void _end() {
@@ -158,25 +166,35 @@ class _DragSelectState extends State<DragSelect>
     widget.onUpdate(id);
   }
 
+  /// How near the finger is to the top (from 0 to -1) or the bottom (0 to
+  /// 1) of the grid's uncovered part, within [_edgeZone] of it; 0 further
+  /// in, or with no finger or grid.
+  double _edgeDepth() {
+    final finger = _finger;
+    final box = widget.scrollable()?.context.findRenderObject();
+    if (finger == null || box is! RenderBox || !box.hasSize) return 0;
+    final covered = widget.coveredEdges();
+    final top = box.localToGlobal(Offset.zero).dy + covered.top;
+    final bottom =
+        box.localToGlobal(Offset(0, box.size.height)).dy - covered.bottom;
+    if (finger.dy < top + _edgeZone) {
+      return -(top + _edgeZone - finger.dy).clamp(0, _edgeZone) / _edgeZone;
+    }
+    if (finger.dy > bottom - _edgeZone) {
+      return (finger.dy - bottom + _edgeZone).clamp(0, _edgeZone) / _edgeZone;
+    }
+    return 0;
+  }
+
   /// Scrolls the grid while the finger is near one of its edges, and
   /// follows the shots that pass under it.
   void _onTick(Duration elapsed) {
     final seconds = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
-    final finger = _finger;
+    final depth = _edgeDepth();
     final scrollable = widget.scrollable();
-    final box = scrollable?.context.findRenderObject();
-    if (finger == null || scrollable == null || box is! RenderBox) return;
-    final covered = widget.coveredEdges();
-    final top = box.localToGlobal(Offset.zero).dy + covered.top;
-    final bottom =
-        box.localToGlobal(Offset(0, box.size.height)).dy - covered.bottom;
-    final double depth;
-    if (finger.dy < top + _edgeZone) {
-      depth = -(top + _edgeZone - finger.dy).clamp(0, _edgeZone) / _edgeZone;
-    } else if (finger.dy > bottom - _edgeZone) {
-      depth = (finger.dy - bottom + _edgeZone).clamp(0, _edgeZone) / _edgeZone;
-    } else {
+    if (depth == 0 || scrollable == null) {
+      _ticker.stop();
       return;
     }
     final position = scrollable.position;

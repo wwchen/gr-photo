@@ -360,6 +360,15 @@ void main() {
     final app = await _libraryOf(tester, 7);
     final all = find.byKey(const ValueKey('selection-all'));
 
+    // A finger's long press is the grid's; assistive technologies still
+    // find one on each shot.
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(_cell(_shotOf(7))),
+      isSemantics(hasTapAction: true, hasLongPressAction: true),
+    );
+    semantics.dispose();
+
     await tester.longPress(_cell(_shotOf(7)));
     await tester.pump();
     expect(find.text('1 selected'), findsOneWidget);
@@ -395,6 +404,29 @@ void main() {
       () => app.media.shots.length == 7,
       reason: 'every JPEG saved',
     );
+
+    await app.dispose();
+  });
+
+  testWidgets('with large text the selection bar keeps Select all and its '
+      'count in their row', (tester) async {
+    tester.view
+      ..physicalSize = const Size(750, 1334)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 3);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+
+    await tester.longPress(_cell(_shotOf(3)));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const ValueKey('selection-all')));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Deselect all'), findsOneWidget);
+    expect(find.text('3 selected'), findsOneWidget);
 
     await app.dispose();
   });

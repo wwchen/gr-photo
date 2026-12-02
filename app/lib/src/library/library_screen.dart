@@ -109,6 +109,10 @@ class _LibraryViewState extends State<_LibraryView> {
   /// The grid, for where its lines are.
   final GlobalKey _gridKey = GlobalKey();
 
+  /// The bar that floats over the bottom of the page, for how much of the
+  /// grid it covers.
+  final GlobalKey _bottomBarKey = GlobalKey();
+
   /// How many shots wide, and how tall, the grid's lines of shots were
   /// last laid out.
   int _columns = 3;
@@ -231,17 +235,21 @@ class _LibraryViewState extends State<_LibraryView> {
     });
   }
 
-  /// How much of the Library's page the top bar and the bottom bar cover
-  /// now.
+  /// How much of the grid's scrollable the top bar and the bar that
+  /// floats over the bottom cover now: the bottom bar's room at the
+  /// grid's end until it is laid out.
   EdgeInsets _coveredEdges() {
     final topBar = _topBarKey.currentContext?.findRenderObject();
     final top = topBar is RenderSliver
         ? topBar.geometry?.paintExtent ?? 0
         : 0.0;
-    return EdgeInsets.only(
-      top: top,
-      bottom: _bottomBarRoom + MediaQuery.paddingOf(context).bottom,
-    );
+    final page = _gridScrollable()?.context.findRenderObject();
+    final bar = _bottomBarKey.currentContext?.findRenderObject();
+    final bottom = page is RenderBox && bar is RenderBox && bar.hasSize
+        ? page.localToGlobal(Offset(0, page.size.height)).dy -
+              bar.localToGlobal(Offset.zero).dy
+        : _bottomBarRoom + MediaQuery.paddingOf(context).bottom;
+    return EdgeInsets.only(top: top, bottom: max(bottom, 0));
   }
 
   /// The grid's scrollable, once the grid is built.
@@ -542,6 +550,7 @@ class _LibraryViewState extends State<_LibraryView> {
           end: 12,
           bottom: 12 + bottomInset,
           child: ToastFloor(
+            key: _bottomBarKey,
             child: _selecting && serial != null
                 ? _SelectionBar(
                     serial: serial,
@@ -1135,19 +1144,24 @@ class _SelectionBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: TextButton(
-                    key: const ValueKey('selection-all'),
-                    onPressed: allSelected ? onDeselectAll : onSelectAll,
-                    style: TextButton.styleFrom(foregroundColor: c.invFg),
-                    child: Text(
-                      allSelected
-                          ? l10n.libraryDeselectAll
-                          : l10n.librarySelectAll,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                // Shares the row with the count when both are long.
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: TextButton(
+                      key: const ValueKey('selection-all'),
+                      onPressed: allSelected ? onDeselectAll : onSelectAll,
+                      style: TextButton.styleFrom(foregroundColor: c.invFg),
+                      child: Text(
+                        allSelected
+                            ? l10n.libraryDeselectAll
+                            : l10n.librarySelectAll,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
