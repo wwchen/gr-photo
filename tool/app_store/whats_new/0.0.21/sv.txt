@@ -1,0 +1,2 @@
+• Markeringsfältet i Bibliotek har en ny knapp, Markera alla, som markerar alla bilder som filtret visar.
+• Håll fingret på en bild och dra för att markera alla bilder däremellan. Medan du markerar kan du dra i sidled över bilder för att markera dem, eller avmarkera dem om du börjar på en markerad bild.

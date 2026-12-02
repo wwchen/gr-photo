@@ -1,0 +1,2 @@
+• La barra di selezione in Libreria ha un nuovo pulsante Seleziona tutto, che seleziona tutte le foto mostrate dal filtro.
+• Tieni premuta una foto e trascina per selezionare tutte le foto intermedie. Durante la selezione, trascina in orizzontale sulle foto per selezionarle, o per deselezionarle se inizi da una foto selezionata.

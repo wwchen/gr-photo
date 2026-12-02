@@ -1,0 +1,2 @@
+• The selection bar in the Library has a new Select all button, which selects every photo the filter shows.
+• Long-press a photo and drag to select every photo in between. While selecting, drag sideways across photos to select them, or to deselect them when you start on a selected one.

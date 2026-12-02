@@ -1,0 +1,2 @@
+• Arşiv'deki seçim çubuğunda, filtrenin gösterdiği tüm fotoğrafları seçen yeni bir Tümünü seç düğmesi var.
+• Bir fotoğrafa uzun basıp sürükleyerek aradaki tüm fotoğrafları seçin. Seçim sırasında fotoğrafların üzerinde yana sürükleyerek onları seçebilir ya da seçili bir fotoğraftan başlarsanız seçimlerini kaldırabilirsiniz.

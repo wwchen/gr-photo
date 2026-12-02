@@ -1,0 +1,2 @@
+• Pasek zaznaczenia w Bibliotece ma nowy przycisk Zaznacz wszystko, który zaznacza wszystkie zdjęcia widoczne po filtrowaniu.
+• Przytrzymaj zdjęcie i przeciągnij, aby zaznaczyć wszystkie zdjęcia pomiędzy. Podczas zaznaczania przeciągnij w bok po zdjęciach, aby je zaznaczyć, lub odznaczyć, jeśli zaczniesz od zaznaczonego.

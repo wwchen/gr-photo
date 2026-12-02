@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/camera/camera_top_bar.dart';
@@ -346,6 +347,169 @@ void main() {
       () => find.text('R0000268.JPG + R0000268.DNG').evaluate().isEmpty,
       reason: 'viewer closed',
     );
+
+    await app.dispose();
+  });
+
+  testWidgets('Select all chooses every shot the filter leaves, and '
+      'Deselect all leaves them out but goes on choosing', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 7);
+    final all = find.byKey(const ValueKey('selection-all'));
+
+    await tester.longPress(_cell(_shotOf(7)));
+    await tester.pump();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(
+      find.descendant(of: all, matching: find.text('Select all')),
+      findsOneWidget,
+    );
+
+    await tester.tap(all);
+    await tester.pump();
+    expect(find.text('7 selected'), findsOneWidget);
+    expect(
+      find.descendant(of: all, matching: find.text('Deselect all')),
+      findsOneWidget,
+    );
+
+    await tester.tap(all);
+    await tester.pump();
+    expect(find.text('0 selected'), findsOneWidget);
+    expect(_selectionBar, findsOneWidget);
+    await tester.tap(_cell(_shotOf(3)));
+    await tester.pump();
+    expect(find.text('1 selected'), findsOneWidget);
+
+    // Every shot is chosen for the download.
+    await tester.tap(all);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('selection-download:jpeg')));
+    await tester.pump();
+    expect(_selectionBar, findsNothing);
+    await pumpUntil(
+      tester,
+      () => app.media.shots.length == 7,
+      reason: 'every JPEG saved',
+    );
+
+    await app.dispose();
+  });
+
+  testWidgets('a long press that drags on chooses every shot between, and '
+      'going back leaves out those it passed', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // Three lines of three, R0000009 first.
+    final app = await _libraryOf(tester, 9);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(_cell(_shotOf(9))),
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    expect(find.text('1 selected'), findsOneWidget);
+
+    // Down a line and across: 9, 8, 7, 6 and 5.
+    await gesture.moveTo(tester.getCenter(_cell(_shotOf(5))));
+    await tester.pump();
+    expect(find.text('5 selected'), findsOneWidget);
+    // The gap between cells keeps the last shot.
+    await gesture.moveTo(tester.getBottomLeft(_cell(_shotOf(5))));
+    await tester.pump();
+    expect(find.text('5 selected'), findsOneWidget);
+
+    await gesture.moveTo(tester.getCenter(_cell(_shotOf(8))));
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+    await gesture.up();
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+    for (final (n, chosen) in [(9, true), (8, true), (7, false), (5, false)]) {
+      expect(
+        tester.widget<ShotCell>(_cell(_shotOf(n))).mark,
+        chosen ? CellMark.selected : CellMark.unselected,
+        reason: _nameOf(n),
+      );
+    }
+
+    await app.dispose();
+  });
+
+  testWidgets('while choosing, a sideways drag from a shot chooses the '
+      'shots it passes, or leaves them out when it starts on a chosen '
+      'one; a drag up or down scrolls', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 9);
+    Future<void> drag(int from, int to) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(_cell(_shotOf(from))),
+      );
+      await gesture.moveTo(tester.getCenter(_cell(_shotOf(to))));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+    }
+
+    // Not choosing yet: a sideways drag chooses nothing.
+    await drag(4, 6);
+    expect(_selectionBar, findsNothing);
+
+    await tester.longPress(_cell(_shotOf(9)));
+    await tester.pump();
+    expect(find.text('1 selected'), findsOneWidget);
+
+    // From the last of the second line back to its first: 4, 5 and 6.
+    await drag(4, 6);
+    expect(find.text('4 selected'), findsOneWidget);
+    // From a chosen shot: 6 and 5 are left out.
+    await drag(6, 5);
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(tester.widget<ShotCell>(_cell(_shotOf(4))).mark, CellMark.selected);
+
+    await tester.drag(_cell(_shotOf(3)), const Offset(0, -200));
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await app.dispose();
+  });
+
+  testWidgets('a finger held at the bottom of the grid while it chooses '
+      'scrolls the grid on, choosing the shots that pass under it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = await _libraryOf(tester, 90);
+    final scroll = _pageScroll(tester);
+    expect(scroll.position.pixels, 0);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(_cell(_shotOf(90))),
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    final bottom = tester.getBottomLeft(find.byType(LibraryScreen)).dy;
+    await gesture.moveTo(Offset(195, bottom - 4));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(scroll.position.pixels, greaterThan(0));
+    // A window 844 tall shows about seven lines of three: the shots chosen
+    // go on beyond them.
+    final count = find.textContaining(RegExp(r'^\d+ selected$'));
+    final text = tester.widget<Text>(count).data!;
+    expect(int.parse(text.split(' ').first), greaterThan(24));
+    await gesture.up();
+    await tester.pump();
 
     await app.dispose();
   });

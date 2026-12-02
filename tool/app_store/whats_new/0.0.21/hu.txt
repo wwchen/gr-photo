@@ -1,0 +1,2 @@
+• A Könyvtár kijelölősávján új Összes kijelölése gomb van, amely a szűrő által mutatott összes fotót kijelöli.
+• Tartsa lenyomva egy fotót, és húzza az ujját az összes köztes fotó kijelöléséhez. Kijelölés közben oldalirányú húzással jelölhet ki fotókat, vagy szüntetheti meg a kijelölésüket, ha egy kijelölt fotón kezdi.

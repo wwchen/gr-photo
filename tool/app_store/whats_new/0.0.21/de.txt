@@ -1,0 +1,2 @@
+• Die Auswahlleiste in der Mediathek hat die neue Schaltfläche Alle auswählen, die alle Fotos auswählt, die der Filter zeigt.
+• Halte ein Foto gedrückt und ziehe, um alle Fotos dazwischen auszuwählen. Während der Auswahl wählst du Fotos durch seitliches Ziehen aus – oder ab, wenn du auf einem ausgewählten Foto beginnst.

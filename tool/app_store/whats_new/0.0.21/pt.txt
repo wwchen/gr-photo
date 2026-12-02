@@ -1,0 +1,2 @@
+• A barra de seleção em Biblioteca tem um novo botão Selecionar tudo, que seleciona todas as fotos que o filtro mostra.
+• Toque e segure uma foto e arraste para selecionar todas as fotos entre elas. Durante a seleção, arraste na horizontal sobre as fotos para selecioná-las, ou para desmarcá-las se começar numa foto selecionada.

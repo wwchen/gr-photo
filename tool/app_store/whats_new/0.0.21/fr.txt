@@ -1,0 +1,2 @@
+• La barre de sélection de Bibliothèque propose un nouveau bouton Tout sélectionner, qui sélectionne toutes les photos affichées par le filtre.
+• Appuyez longuement sur une photo puis faites glisser pour sélectionner toutes les photos entre les deux. Pendant la sélection, faites glisser latéralement sur des photos pour les sélectionner, ou pour les désélectionner si vous partez d'une photo sélectionnée.

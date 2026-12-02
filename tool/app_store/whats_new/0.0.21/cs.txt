@@ -1,0 +1,2 @@
+• Lišta výběru v Knihovně má nové tlačítko Vybrat vše, které vybere všechny fotografie, jež filtr zobrazuje.
+• Podržte prst na fotografii a táhněte, abyste vybrali všechny fotografie mezi nimi. Během výběru můžete tažením do strany přes fotografie vybírat, nebo výběr rušit, pokud začnete na vybrané fotografii.

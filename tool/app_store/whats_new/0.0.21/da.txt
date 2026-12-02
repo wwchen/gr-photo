@@ -1,0 +1,2 @@
+• Markeringslinjen i Bibliotek har en ny knap, Vælg alle, som vælger alle de billeder, filteret viser.
+• Hold fingeren på et billede, og træk for at vælge alle billederne imellem. Mens du vælger, kan du trække sidelæns hen over billeder for at vælge dem, eller fravælge dem, hvis du starter på et valgt billede.
