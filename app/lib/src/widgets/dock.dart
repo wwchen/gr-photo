@@ -59,10 +59,12 @@ class Dock<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final item in items)
-              // The named button gives up room for the others' icons.
-              _shrinkable(
-                named: !upright && item.value == selected,
-                _DockButton(
+              // The named button gives up room for the others' icons; the
+              // rest keep theirs (flex 0). Each is Flexible whether chosen
+              // or not, so a button keeps its animation when it is.
+              Flexible(
+                flex: !upright && item.value == selected ? 1 : 0,
+                child: _DockButton(
                   key: item.key,
                   icon: item.icon,
                   label: item.label,
@@ -77,10 +79,6 @@ class Dock<T> extends StatelessWidget {
     );
   }
 }
-
-/// [button], shrinkable to fit the dock when it shows its name.
-Widget _shrinkable(Widget button, {required bool named}) =>
-    named ? Flexible(child: button) : button;
 
 /// [child] with [dock] floating at the bottom. The pages keep their content
 /// above the dock, and toasts float above it. In a window with a
